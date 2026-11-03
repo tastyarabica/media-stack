@@ -69,3 +69,32 @@ variable "vm_mtu" {
   type    = number
   default = 1360
 }
+
+variable "jellyfin_hwaccel" {
+  type        = string
+  default     = "none"
+  description = "none | nvidia (WSL2) | d3d12 (WSL2, experimental) | intel (native Linux, e.g. the UGREEN NAS)"
+
+  validation {
+    condition     = contains(["none", "nvidia", "d3d12", "intel"], var.jellyfin_hwaccel)
+    error_message = "jellyfin_hwaccel must be none, nvidia, d3d12 or intel."
+  }
+}
+
+variable "d3d12_devices" {
+  type        = list(string)
+  default     = ["/dev/dxg", "/dev/dri/card0", "/dev/dri/renderD128"]
+  description = "Only list devices that exist: podman machine ssh ls -l /dev/dxg /dev/dri"
+}
+
+variable "manage_machine" {
+  type        = bool
+  default     = true
+  description = "Run scripts/machine-setup.ps1 against the Podman machine (Windows only)"
+}
+
+variable "machine_setup_rev" {
+  type        = number
+  default     = 1
+  description = "Bump to force machine-setup to re-run (e.g. after recreating the Podman machine)"
+}

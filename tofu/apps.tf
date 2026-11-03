@@ -65,6 +65,33 @@ locals {
   }
 }
 
+locals {
+  hw = var.jellyfin_hwaccel
+
+  jellyfin_cdi_devices = local.hw == "nvidia" ? ["nvidia.com/gpu=all"] : []
+
+  jellyfin_devices = concat(
+    [for d in var.d3d12_devices : d if local.hw == "d3d12"],
+    [for d in ["/dev/dri"] : d if local.hw == "intel"],
+  )
+
+  jellyfin_ro_volumes = [
+    for v in [{ host_path = "/usr/lib/wsl", container_path = "/usr/lib/wsl" }] : v if local.hw == "d3d12"
+  ]
+
+  jellyfin_hw_env = merge(
+    { for k, v in {
+        NVIDIA_VISIBLE_DEVICES     = "all"
+        NVIDIA_DRIVER_CAPABILITIES = "all"
+      } : k => v if local.hw == "nvidia" },
+    { for k, v in {
+        LIBVA_DRIVER_NAME  = "d3d12"
+        LIBVA_DRIVERS_PATH = "/usr/lib/x86_64-linux-gnu/dri"
+        LD_LIBRARY_PATH    = "/usr/lib/wsl/lib"
+      } : k => v if local.hw == "d3d12" },
+  )
+}
+
 module "app" {
   source   = "./modules/tailscale-app"
   for_each = local.apps
@@ -82,4 +109,11 @@ module "app" {
   ts_tags            = var.tailscale_tags
   publish_local      = false
   ipv4_address       = cidrhost(var.media_subnet, each.value.host_octet)
+
+  cdi_devices        = each.key == "jellyfin" ? local.jellyfin_cdi_devices : []
+  devices            = each.key == "jellyfin" ? local.jellyfin_devices : []
+  readonly_volumes   = each.key == "jellyfin" ? local.jellyfin_ro_volumes : []
+  extra_env          = each.key == "jellyfin" ? local.jellyfin_hw_env : {}
+
+  depends_on = [terraform_data.machine_setup]
 }

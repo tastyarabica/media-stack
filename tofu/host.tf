@@ -57,3 +57,17 @@ resource "docker_container" "local_gateway" {
   entrypoint   = ["/bin/sh", "-c"]
   command      = [local.gateway_script]
 }
+
+resource "terraform_data" "machine_setup" {
+  count = var.manage_machine && var.jellyfin_hwaccel == "nvidia" ? 1 : 0
+
+  triggers_replace = [
+    filesha256("${path.module}/../scripts/machine-setup.sh"),
+    var.machine_setup_rev,
+  ]
+
+  provisioner "local-exec" {
+    interpreter = ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File"]
+    command     = "${path.module}/../scripts/machine-setup.ps1"
+  }
+}

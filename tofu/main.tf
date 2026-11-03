@@ -3,7 +3,7 @@ data "sops_file" "secrets" {
 }
 
 resource "docker_network" "media" {
-  name = "media-v2" # new name so containers move over cleanly
+  name = "media-v2"
 
   ipam_config {
     subnet  = var.media_subnet
@@ -11,7 +11,10 @@ resource "docker_network" "media" {
   }
 
   lifecycle {
-    create_before_destroy = true
+    # Podman reports network settings back slightly differently than we send them.
+    # Ignore that drift so it never triggers a replacement.
+    # To change the subnet on purpose, also change the name (e.g. media-v3).
+    ignore_changes = [ipam_config, ipam_driver, ipam_options, options, labels, driver, attachable, internal, ipv6]
   }
 }
 

@@ -42,3 +42,26 @@ variable "ipv4_address" {
   type    = string
   default = null
 }
+
+variable "cdi_devices" {
+  type    = list(string)
+  default = []
+}
+
+variable "devices" {
+  type    = list(string)
+  default = []
+}
+
+variable "readonly_volumes" {
+  type = list(object({
+    host_path      = string
+    container_path = string
+  }))
+  default = []
+}
+
+variable "extra_env" {
+  type    = map(string)
+  default = {}
+}

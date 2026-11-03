@@ -90,8 +90,16 @@ resource "docker_container" "app" {
   restart      = "always"
   init         = var.init
   network_mode = "container:${docker_container.ts.id}"
-  env          = [for k, v in var.env : "${k}=${v}"]
+  env          = [for k, v in merge(var.env, var.extra_env) : "${k}=${v}"]
 
+  dynamic "device_requests" {
+    for_each = length(var.cdi_devices) > 0 ? [1] : []
+    content {
+      driver     = "cdi"
+      device_ids = var.cdi_devices
+    }
+  }
+  
   volumes {
     volume_name    = docker_volume.config.name
     container_path = var.config_path
@@ -103,6 +111,24 @@ resource "docker_container" "app" {
       volume_name    = volumes.value.volume_name
       host_path      = volumes.value.host_path
       container_path = "/data"
+    }
+  }
+
+  dynamic "volumes" {
+    for_each = var.readonly_volumes
+    content {
+      host_path      = volumes.value.host_path
+      container_path = volumes.value.container_path
+      read_only      = true
+    }
+  }
+
+  dynamic "devices" {
+    for_each = toset(var.devices)
+    content {
+      host_path      = devices.value
+      container_path = devices.value
+      permissions    = "rwm"
     }
   }
 }

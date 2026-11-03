@@ -6,6 +6,8 @@ storage = {
   host_path = "/mnt/d/"
 }
 
+jellyfin_hwaccel = "nvidia"
+
 # Later, for the UGREEN NAS:
 # storage = {
 #   mode       = "nfs"
