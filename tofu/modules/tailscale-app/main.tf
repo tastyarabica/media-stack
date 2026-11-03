@@ -1,3 +1,14 @@
+terraform {
+  required_version = ">= 1.8.0"
+
+  required_providers {
+    docker = {
+      source  = "kreuzwerker/docker"
+      version = "~> 4.6"
+    }
+  }
+}
+
 locals {
   cert_key = "$${TS_CERT_DOMAIN}:443"
 
