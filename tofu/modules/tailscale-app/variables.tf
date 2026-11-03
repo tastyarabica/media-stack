@@ -37,3 +37,8 @@ variable "data_mount" {
   })
   default = null
 }
+
+variable "ipv4_address" {
+  type    = string
+  default = null
+}

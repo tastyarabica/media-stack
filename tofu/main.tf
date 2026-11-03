@@ -3,7 +3,16 @@ data "sops_file" "secrets" {
 }
 
 resource "docker_network" "media" {
-  name = "media"
+  name = "media-v2" # new name so containers move over cleanly
+
+  ipam_config {
+    subnet  = var.media_subnet
+    gateway = cidrhost(var.media_subnet, 1)
+  }
+
+  lifecycle {
+    create_before_destroy = true
+  }
 }
 
 resource "docker_image" "tailscale" {

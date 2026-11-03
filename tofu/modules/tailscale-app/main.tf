@@ -30,6 +30,9 @@ resource "docker_image" "app" {
 
 resource "docker_volume" "ts_state" {
   name = "ts-${var.name}-state"
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
 resource "docker_volume" "config" {
@@ -68,6 +71,7 @@ resource "docker_container" "ts" {
   networks_advanced {
     name    = var.network_name
     aliases = [var.name] # other apps reach this one as http://<name>:<port>
+    ipv4_address = var.ipv4_address
   }
 
   dynamic "ports" {

@@ -54,3 +54,18 @@ variable "storage" {
     error_message = "storage.mode must be \"local\" or \"nfs\"."
   }
 }
+
+variable "media_subnet" {
+  type    = string
+  default = "10.89.50.0/24" # must not overlap your LAN or other Podman networks
+}
+
+variable "vm_interface" {
+  type    = string
+  default = "eth0"
+}
+
+variable "vm_mtu" {
+  type    = number
+  default = 1360
+}
