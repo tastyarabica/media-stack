@@ -62,6 +62,20 @@ locals {
       mount_data  = false
       init        = true
     }
+    qbird = {
+      host_octet  = 17,
+      image       = "docker.io/qbittorrentofficial/qbittorrent-nox:latest"
+      port        = 8081
+      config_path = "/config"
+      mount_data  = true            # mount storage at /data, like sonarr/radarr/sabnzbd
+      init        = false
+      env = tomap(merge(local.lsio_env, {
+        QBT_LEGAL_NOTICE    = "confirm"   # only if you've read qBittorrent's legal notice
+        QBT_WEBUI_PORT      = "8081"
+        QBT_TORRENTING_PORT = "6881"
+        UMASK               = "002"
+      }))
+    }
   }
 }
 
