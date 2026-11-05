@@ -72,7 +72,7 @@ locals {
       env = tomap(merge(local.lsio_env, {
         QBT_LEGAL_NOTICE    = "confirm"   # only if you've read qBittorrent's legal notice
         QBT_WEBUI_PORT      = "8081"
-        QBT_TORRENTING_PORT = "6881"
+        QBT_TORRENTING_PORT = "24768"
         UMASK               = "002"
       }))
     }
