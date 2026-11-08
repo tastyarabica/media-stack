@@ -1,5 +1,5 @@
 resource "docker_image" "alpine" {
-  name         = "docker.io/library/alpine:3.20"
+  name         = "docker.io/library/alpine:latest"
   keep_locally = true
 }
 
