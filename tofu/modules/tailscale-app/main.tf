@@ -56,6 +56,7 @@ resource "docker_container" "ts" {
     "TS_SERVE_CONFIG=/config/serve.json",
     "TS_USERSPACE=true",
     "TS_EXTRA_ARGS=--advertise-tags=${join(",", var.ts_tags)}",
+    "TS_DEBUG_DISABLE_UDP_GSO=true",
   ]
 
   volumes {
