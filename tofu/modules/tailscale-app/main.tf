@@ -23,9 +23,14 @@ locals {
   }
 }
 
+data "docker_registry_image" "app" {
+  name     = var.image
+}
+
 resource "docker_image" "app" {
-  name         = var.image
-  keep_locally = true
+  name          = "${replace(data.docker_registry_image.app.name, "/:[^:/]+$/", "")}@${data.docker_registry_image.app.sha256_digest}"
+  pull_triggers = [data.docker_registry_image.app.sha256_digest]
+  keep_locally  = true
 }
 
 resource "docker_volume" "ts_state" {

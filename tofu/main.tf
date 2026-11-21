@@ -18,8 +18,13 @@ resource "docker_network" "media" {
   }
 }
 
+data "docker_registry_image" "tailscale" {
+  name     = "ghcr.io/tailscale/tailscale"
+}
+
 resource "docker_image" "tailscale" {
-  name         = "docker.io/tailscale/tailscale:latest"
+  name         = "${replace(data.docker_registry_image.tailscale.name, "/:[^:/]+$/", "")}@${data.docker_registry_image.tailscale.sha256_digest}"
+  pull_triggers = [data.docker_registry_image.tailscale.sha256_digest]
   keep_locally = true
 }
 

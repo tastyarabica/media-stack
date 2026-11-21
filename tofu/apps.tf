@@ -64,7 +64,7 @@ locals {
     }
     qbird = {
       host_octet  = 17,
-      image       = "docker.io/qbittorrentofficial/qbittorrent-nox:latest"
+      image       = "ghcr.io/qbittorrent/docker-qbittorrent-nox:latest"
       port        = 8081
       config_path = "/config"
       mount_data  = true            # mount storage at /data, like sonarr/radarr/sabnzbd

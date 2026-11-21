@@ -1,10 +1,16 @@
+data "docker_registry_image" "alpine" {
+  name     = "public.ecr.aws/docker/library/alpine"
+}
+
 resource "docker_image" "alpine" {
-  name         = "docker.io/library/alpine:latest"
+  name         = "${replace(data.docker_registry_image.alpine.name, "/:[^:/]+$/", "")}@${data.docker_registry_image.alpine.sha256_digest}"
+  pull_triggers = [data.docker_registry_image.alpine.sha256_digest]
   keep_locally = true
 }
 
 resource "docker_image" "socat" {
-  name         = "docker.io/alpine/socat:latest"
+  name         = "${replace(data.docker_registry_image.alpine.name, "/:[^:/]+$/", "")}@${data.docker_registry_image.alpine.sha256_digest}"
+  pull_triggers = [data.docker_registry_image.alpine.sha256_digest]
   keep_locally = true
 }
 
@@ -55,7 +61,7 @@ resource "docker_container" "local_gateway" {
   restart      = "always"
   network_mode = "host"
   entrypoint   = ["/bin/sh", "-c"]
-  command      = [local.gateway_script]
+  command      = ["/bin/sh", "-c", "until apk add --no-cache socat >/dev/null; do echo 'apk failed, retrying'; sleep 5; done; ${local.gateway_script}"]
 }
 
 resource "terraform_data" "machine_setup" {
