@@ -8,12 +8,6 @@ resource "docker_image" "alpine" {
   keep_locally = true
 }
 
-resource "docker_image" "socat" {
-  name         = "${replace(data.docker_registry_image.alpine.name, "/:[^:/]+$/", "")}@${data.docker_registry_image.alpine.sha256_digest}"
-  pull_triggers = [data.docker_registry_image.alpine.sha256_digest]
-  keep_locally = true
-}
-
 locals {
   # Checks every 30 s, so it also fixes the MTU after sleep/resume
   mtu_script_raw = <<-EOT
@@ -29,16 +23,6 @@ locals {
   EOT
 
   mtu_script = replace(local.mtu_script_raw, "\r", "")
-
-  # gateway_script stays as-is (it's built with join("\n"), so no CRLF)
-
-  # One self-restarting listener per app: VM port -> sidecar's fixed IP
-  gateway_script = join("\n", concat(
-    [for k, v in local.apps :
-      "while :; do socat TCP4-LISTEN:${v.port},fork,reuseaddr TCP4:${cidrhost(var.media_subnet, v.host_octet)}:${v.port}; sleep 2; done &"
-    ],
-    ["wait"]
-  ))
 }
 
 resource "docker_container" "host_mtu" {
@@ -52,16 +36,6 @@ resource "docker_container" "host_mtu" {
   capabilities {
     add = ["NET_ADMIN"]
   }
-}
-
-resource "docker_container" "local_gateway" {
-  count        = var.publish_local_ports ? 1 : 0
-  name         = "local-gateway"
-  image        = docker_image.socat.image_id
-  restart      = "always"
-  network_mode = "host"
-  entrypoint   = ["/bin/sh", "-c"]
-  command      = ["/bin/sh", "-c", "until apk add --no-cache socat >/dev/null; do echo 'apk failed, retrying'; sleep 5; done; ${local.gateway_script}"]
 }
 
 resource "terraform_data" "machine_setup" {
